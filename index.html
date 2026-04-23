@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#0f0f1a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Versets" />
+<meta name="description" content="Mémorisation de versets bibliques — méthode Hagin" />
+<title>Versets — Mémorisation</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c3aed'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E📖%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c3aed'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E📖%3C/text%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+        colors: {
+          bg: '#0f0f1a',
+          card: '#1a1a2e',
+          card2: '#22223e',
+          ink: '#f5f5f4',
+          muted: '#a1a1aa',
+          accent: '#7c3aed',
+          gold: '#f59e0b',
+        },
+        boxShadow: {
+          glow: '0 10px 40px -10px rgba(124, 58, 237, 0.45)',
+          card: '0 8px 30px -12px rgba(0, 0, 0, 0.7)',
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --card: #1a1a2e;
+    --card2: #22223e;
+    --ink: #f5f5f4;
+    --muted: #a1a1aa;
+    --accent: #7c3aed;
+    --gold: #f59e0b;
+  }
+
+  * { -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    overscroll-behavior-y: contain;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 0; height: 0; }
+
+  /* Transitions globales */
+  .t { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+  /* Stage color accents */
+  .stage-amber  { --stage: #f59e0b; }
+  .stage-red    { --stage: #ef4444; }
+  .stage-green  { --stage: #10b981; }
+  .stage-blue   { --stage: #3b82f6; }
+  .stage-purple { --stage: #a855f7; }
+
+  .stage-border { border-left: 3px solid var(--stage); }
+  .stage-dot { background: var(--stage); }
+  .stage-bg { background: color-mix(in srgb, var(--stage) 12%, transparent); }
+  .stage-text { color: var(--stage); }
+
+  /* Flou progressif */
+  .blur-word {
+    display: inline-block;
+    filter: blur(6px);
+    cursor: pointer;
+    transition: filter 0.4s ease;
+    user-select: none;
+  }
+  .blur-word.reveal { filter: blur(0); }
+
+  /* Safe areas */
+  .safe-top    { padding-top: env(safe-area-inset-top); }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+  /* Flip card animation */
+  .flip-enter { animation: flipIn 0.4s ease; }
+  @keyframes flipIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Pulse glow on primary buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+    box-shadow: 0 6px 20px -8px rgba(124, 58, 237, 0.7);
+  }
+  .btn-primary:active { transform: scale(0.97); }
+
+  .btn-ghost {
+    background: var(--card2);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .btn-ghost:active { transform: scale(0.97); }
+
+  .mode-btn {
+    background: var(--card2);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .mode-btn.active {
+    background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(168,85,247,0.15));
+    border-color: rgba(124,58,237,0.5);
+  }
+
+  /* Progress bar */
+  .progress-track { background: rgba(255,255,255,0.06); }
+  .progress-fill {
+    background: linear-gradient(90deg, #7c3aed, #f59e0b);
+    box-shadow: 0 0 12px rgba(124,58,237,0.5);
+  }
+
+  /* Tab indicator */
+  .tab-active { color: var(--accent); }
+  .tab-active .tab-icon { transform: translateY(-2px) scale(1.1); }
+  .tab-icon { transition: transform 0.25s ease; }
+
+  /* Bar chart */
+  .bar {
+    background: linear-gradient(180deg, var(--stage), color-mix(in srgb, var(--stage) 60%, transparent));
+    border-radius: 6px 6px 2px 2px;
+    transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Streak flame */
+  @keyframes flicker {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .flame { animation: flicker 2s ease-in-out infinite; }
+
+  /* Hide scrollbar on filter chips */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+
+  /* Masked reveal (quiz options) */
+  .quiz-opt {
+    background: var(--card2);
+    border: 1.5px solid rgba(255,255,255,0.05);
+  }
+  .quiz-opt.correct {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: #10b981;
+  }
+  .quiz-opt.wrong {
+    background: rgba(239, 68, 68, 0.18);
+    border-color: #ef4444;
+  }
+
+  textarea:focus, input:focus {
+    outline: 2px solid rgba(124, 58, 237, 0.5);
+    outline-offset: 0;
+  }
+
+  /* Toast */
+  .toast {
+    animation: slideUp 0.3s ease, fadeOut 0.4s ease 1.6s forwards;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translate(-50%, 20px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+  @keyframes fadeOut {
+    to { opacity: 0; transform: translate(-50%, -10px); }
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-panel { animation: slideUpBig 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes slideUpBig {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+
+<body class="bg-bg text-ink">
+
+<!-- ========== HEADER ========== -->
+<header id="topbar" class="fixed top-0 inset-x-0 z-40 safe-top bg-bg/90 backdrop-blur-lg border-b border-white/5">
+  <div class="px-5 pt-3 pb-2">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-accent to-purple-500 flex items-center justify-center text-lg shadow-glow">📖</div>
+        <div>
+          <h1 id="pageTitle" class="text-[17px] font-semibold leading-tight">Aujourd'hui</h1>
+          <p id="pageSubtitle" class="text-[11px] text-muted leading-tight">Session quotidienne</p>
+        </div>
+      </div>
+      <div id="streakBadge" class="flex items-center gap-1 bg-card2 px-2.5 py-1 rounded-full text-sm">
+        <span class="flame">🔥</span>
+        <span id="streakCount" class="font-semibold text-gold">0</span>
+      </div>
+    </div>
+    <div id="progressWrap" class="mt-3">
+      <div class="flex items-center justify-between text-[11px] text-muted mb-1">
+        <span>Progression de la session</span>
+        <span><span id="progressText">0/7</span></span>
+      </div>
+      <div class="h-1.5 rounded-full progress-track overflow-hidden">
+        <div id="progressBar" class="h-full progress-fill rounded-full t" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ========== MAIN ========== -->
+<main id="main" class="pt-[118px] pb-28 px-4 max-w-[480px] mx-auto">
+
+  <!-- ====== TAB: TODAY ====== -->
+  <section id="tab-today" class="tab-panel">
+    <!-- populated by JS -->
+  </section>
+
+  <!-- ====== TAB: LIBRARY ====== -->
+  <section id="tab-library" class="tab-panel hidden">
+    <!-- populated by JS -->
+  </section>
+
+  <!-- ====== TAB: STATS ====== -->
+  <section id="tab-stats" class="tab-panel hidden">
+    <!-- populated by JS -->
+  </section>
+
+</main>
+
+<!-- ========== MODAL ========== -->
+<div id="modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+  <div class="modal-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeModal()"></div>
+  <div id="modalPanel" class="modal-panel relative w-full max-w-[480px] bg-card rounded-t-3xl sm:rounded-3xl border border-white/5 max-h-[85vh] overflow-y-auto safe-bottom">
+    <!-- populated by JS -->
+  </div>
+</div>
+
+<!-- ========== TOAST ========== -->
+<div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-card2 border border-white/10 px-4 py-2.5 rounded-full text-sm shadow-card"></div>
+
+<!-- ========== BOTTOM NAV ========== -->
+<nav class="fixed bottom-0 inset-x-0 z-40 safe-bottom bg-bg/95 backdrop-blur-lg border-t border-white/5">
+  <div class="max-w-[480px] mx-auto grid grid-cols-3 px-2 py-2">
+    <button data-tab="today" class="tab-btn flex flex-col items-center py-2 t text-muted">
+      <span class="tab-icon text-xl">🏠</span>
+      <span class="text-[10px] font-medium mt-0.5">Aujourd'hui</span>
+    </button>
+    <button data-tab="library" class="tab-btn flex flex-col items-center py-2 t text-muted">
+      <span class="tab-icon text-xl">📚</span>
+      <span class="text-[10px] font-medium mt-0.5">Versets</span>
+    </button>
+    <button data-tab="stats" class="tab-btn flex flex-col items-center py-2 t text-muted">
+      <span class="tab-icon text-xl">📊</span>
+      <span class="text-[10px] font-medium mt-0.5">Stats</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ========== APP SCRIPT ========== -->
+<script>
+/* ============================================================
+   DATA — 26 versets
+============================================================ */
+const VERSES = [
+  // ÉTAPE 1 — La Création
+  { id: 1, reference: "Genèse 1:1", texte: "Au commencement, Dieu créa les cieux et la terre.", hagin: "Dieu est la source de toutes les ressources.", etape: 1 },
+  { id: 2, reference: "Genèse 1:26", texte: "Puis Dieu dit : Faisons l'homme à notre image, selon notre ressemblance, et qu'il domine sur les poissons de la mer, sur les oiseaux du ciel, sur le bétail, sur toute la terre...", hagin: "Fondement de l'autorité financière. Domination totale sur la création.", etape: 1 },
+  { id: 3, reference: "Genèse 1:28-29", texte: "Dieu les bénit, et Dieu leur dit : Soyez féconds, multipliez, remplissez la terre, et l'assujettissez ; et dominez...", hagin: "Mandat de domination et d'abondance répété par Dieu.", etape: 1 },
+  { id: 4, reference: "Psaume 50:10,12", texte: "Car toutes les bêtes des forêts sont à moi... Le monde m'appartient avec tout ce qu'il renferme.", hagin: "Tout appartient à Dieu — à confesser comme base de la foi.", etape: 1 },
+  { id: 5, reference: "Aggée 2:8", texte: "L'argent est à moi, et l'or est à moi, dit l'Éternel des armées.", hagin: "L'argent et l'or ont été créés par Dieu pour Ses enfants.", etape: 1 },
+
+  // ÉTAPE 2 — La Chute
+  { id: 6, reference: "Luc 4:5-7", texte: "Le diable... lui montra en un moment tous les royaumes de la terre. Et il lui dit : Je te donnerai toute cette puissance... car elle m'a été donnée.", hagin: "Adam a remis son autorité à Satan — c'est pourquoi Satan interfère avec les finances des croyants.", etape: 2 },
+
+  // ÉTAPE 3 — La Rédemption
+  { id: 7, reference: "Matthieu 28:18", texte: "Tout pouvoir m'a été donné dans le ciel et sur la terre.", hagin: "Jésus a récupéré toute l'autorité que Satan tenait depuis Adam.", etape: 3 },
+  { id: 8, reference: "Marc 16:17-18", texte: "Voici les miracles qui accompagneront ceux qui auront cru : en mon nom, ils chasseront les démons...", hagin: "Jésus délègue immédiatement son autorité aux croyants.", etape: 3 },
+  { id: 9, reference: "Colossiens 1:12-13", texte: "Il nous a délivrés de la puissance des ténèbres et nous a transportés dans le royaume du Fils de son amour.", hagin: "Délivrés de l'autorité de Satan — ce qu'il fait sur nos finances est une usurpation.", etape: 3 },
+  { id: 10, reference: "Colossiens 1:27", texte: "Christ en vous, l'espérance de la gloire.", hagin: "Christ en nous = son autorité en nous, dans tous les domaines.", etape: 3 },
+  { id: 11, reference: "Colossiens 2:13-15", texte: "Il a dépouillé les dominations et les autorités, et les a livrées publiquement en spectacle, en triomphant d'elles par la croix.", hagin: "Satan est légalement vaincu — mais il faut lui dire d'arrêter.", etape: 3 },
+  { id: 12, reference: "Jacques 4:7", texte: "Soumettez-vous donc à Dieu ; résistez au diable, et il fuira loin de vous.", hagin: "C'est le croyant qui résiste — pas Dieu à sa place. Base de l'étape 2 de la méthode.", etape: 3 },
+  { id: 13, reference: "1 Pierre 5:8-9", texte: "Votre adversaire le diable rôde comme un lion rugissant... Résistez-lui avec une foi ferme.", hagin: "Résister présuppose qu'on a l'autorité pour le faire.", etape: 3 },
+  { id: 14, reference: "Hébreux 1:13-14", texte: "Ne sont-ils pas tous des esprits au service de Dieu, envoyés pour exercer un ministère en faveur de ceux qui doivent hériter le salut ?", hagin: "Les anges agissent en notre faveur dans le monde naturel — base de l'étape 3 de la méthode.", etape: 3 },
+  { id: 15, reference: "Psaume 103:20", texte: "Bénissez l'Éternel, vous ses anges, qui êtes puissants en force, qui exécutez ses ordres, obéissant à la voix de sa parole.", hagin: "Les anges obéissent à la Parole de Dieu articulée à voix haute — c'est pourquoi on parle aux esprits ministérateurs.", etape: 3 },
+  { id: 16, reference: "Daniel 10:12", texte: "Dès le premier jour... tes paroles ont été entendues, et je suis venu à cause de tes paroles.", hagin: "Les mots prononcés sur la terre activent une réponse angélique dans la sphère invisible.", etape: 3 },
+  { id: 17, reference: "1 Jean 4:4", texte: "Celui qui est en vous est plus grand que celui qui est dans le monde.", hagin: "La victoire sur Satan est déjà accomplie — au passé.", etape: 3 },
+
+  // ÉTAPE 4 — Le Mécanisme
+  { id: 18, reference: "Marc 11:23", texte: "...si quelqu'un dit à cette montagne... et s'il ne doute point en son cœur, mais croit que ce qu'il dit arrivera, il le verra s'accomplir.", hagin: "Ratio 3:1 — Dire apparaît 3 fois, Croire 1 fois. Les paroles sont la clé.", etape: 4 },
+  { id: 19, reference: "Marc 11:24", texte: "Tout ce que vous demanderez en priant, croyez que vous l'avez reçu, et vous le verrez s'accomplir.", hagin: "Croire qu'on a reçu AVANT la manifestation — même principe pour les finances.", etape: 4 },
+  { id: 20, reference: "Proverbes 6:2", texte: "Tu t'es pris au piège de tes paroles, tu t'es pris au filet de tes discours.", hagin: "Les paroles négatives te font captif de la pauvreté.", etape: 4 },
+  { id: 21, reference: "Romains 10:8", texte: "La parole est près de toi, dans ta bouche et dans ton cœur. C'est la parole de la foi que nous prêchons.", hagin: "La Parole doit être dans la bouche ET le cœur — les deux sont nécessaires.", etape: 4 },
+  { id: 22, reference: "Romains 10:9-10", texte: "Si tu confesses de ta bouche le Seigneur Jésus, et si tu crois dans ton cœur... tu seras sauvé.", hagin: "Même mécanisme que le salut : croire + confesser. Applicable aux finances.", etape: 4 },
+  { id: 23, reference: "2 Corinthiens 4:13", texte: "Ayant ce même esprit de foi... J'ai cru, c'est pourquoi j'ai parlé, nous aussi nous croyons, et c'est pourquoi nous parlons.", hagin: "Si tu crois, tu parles. Parler est la conséquence naturelle de la foi.", etape: 4 },
+
+  // ÉTAPE 5 — La Promesse
+  { id: 24, reference: "Luc 6:38", texte: "Donnez, et il vous sera donné... Car on vous mesurera avec la mesure dont vous vous serez servis.", hagin: "L'argent vient par les hommes, pas directement du ciel.", etape: 5 },
+  { id: 25, reference: "Philippiens 4:19", texte: "Mon Dieu pourvoira à tous vos besoins selon sa richesse, avec gloire, en Jésus-Christ.", hagin: "Tous les besoins — pas une partie. Standard céleste.", etape: 5 },
+  { id: 26, reference: "Psaume 15:4", texte: "Il ne revient pas sur son serment, même à son détriment.", hagin: "L'intégrité de la parole donnée est une clé de la prospérité.", etape: 5 },
+];
+
+const STAGES = {
+  1: { name: "La Création",   color: "amber",  hex: "#f59e0b" },
+  2: { name: "La Chute",      color: "red",    hex: "#ef4444" },
+  3: { name: "La Rédemption", color: "green",  hex: "#10b981" },
+  4: { name: "Le Mécanisme",  color: "blue",   hex: "#3b82f6" },
+  5: { name: "La Promesse",   color: "purple", hex: "#a855f7" },
+};
+
+const SESSION_SIZE = 7;
+const STORAGE_KEY = "versets.state.v1";
+
+/* ============================================================
+   STATE + STORAGE
+============================================================ */
+function defaultState() {
+  const progress = {};
+  VERSES.forEach(v => {
+    progress[v.id] = { mastery: 0, reviews: 0, lastReview: null, correctStreak: 0 };
+  });
+  return {
+    progress,
+    streak: 0,
+    lastSessionDate: null,
+    totalReviews: 0,
+    currentSession: null, // { date, verseIds:[], index:0, results:{} }
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    // migration safety: ensure all verses have progress entry
+    const def = defaultState();
+    VERSES.forEach(v => {
+      if (!parsed.progress[v.id]) parsed.progress[v.id] = def.progress[v.id];
+    });
+    return parsed;
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+/* ============================================================
+   UTILS
+============================================================ */
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function daysBetween(a, b) {
+  const msPerDay = 86400000;
+  const da = new Date(a + "T00:00:00").getTime();
+  const db = new Date(b + "T00:00:00").getTime();
+  return Math.round((db - da) / msPerDay);
+}
+function normalize(s) {
+  return (s || "")
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // strip diacritics
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function similarity(a, b) {
+  const na = normalize(a);
+  const nb = normalize(b);
+  if (!na || !nb) return 0;
+  const wa = na.split(" ");
+  const wb = new Set(nb.split(" "));
+  let hit = 0;
+  wa.forEach(w => { if (wb.has(w)) hit++; });
+  return hit / Math.max(wa.length, wb.size);
+}
+function masteryEmoji(level) {
+  if (level >= 3) return "🟢";
+  if (level >= 1) return "🟡";
+  return "🔴";
+}
+function masteryLabel(level) {
+  if (level >= 3) return "Maîtrisé";
+  if (level >= 1) return "En cours";
+  return "Nouveau";
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function stageClass(stage) { return "stage-" + STAGES[stage].color; }
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  t.classList.remove("toast"); void t.offsetWidth; t.classList.add("toast");
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.classList.add("hidden"), 2100);
+}
+
+/* ============================================================
+   SESSION LOGIC — répétition espacée simple
+============================================================ */
+function buildSession() {
+  const today = todayKey();
+  if (state.currentSession && state.currentSession.date === today) return state.currentSession;
+
+  // score = (mastery * 10) + daysSinceLastReview negative (lower = higher priority)
+  const scored = VERSES.map(v => {
+    const p = state.progress[v.id];
+    const daysSince = p.lastReview ? daysBetween(p.lastReview, today) : 999;
+    // Lower score = higher priority
+    const score = p.mastery * 8 - Math.min(daysSince, 30) * 0.5 + Math.random() * 2;
+    return { v, score };
+  });
+  scored.sort((a, b) => a.score - b.score);
+  const picked = scored.slice(0, SESSION_SIZE).map(x => x.v.id);
+
+  state.currentSession = {
+    date: today,
+    verseIds: picked,
+    index: 0,
+    results: {},
+    mode: "read",
+  };
+  saveState();
+  return state.currentSession;
+}
+
+function updateStreakOnSessionStart() {
+  const today = todayKey();
+  if (state.lastSessionDate === today) return;
+  if (state.lastSessionDate) {
+    const diff = daysBetween(state.lastSessionDate, today);
+    if (diff === 1) state.streak += 1;
+    else if (diff > 1) state.streak = 1;
+  } else {
+    state.streak = 1;
+  }
+  state.lastSessionDate = today;
+  saveState();
+}
+
+function recordResult(verseId, result) {
+  const p = state.progress[verseId];
+  p.reviews += 1;
+  p.lastReview = todayKey();
+  state.totalReviews += 1;
+
+  if (result === "known") {
+    p.correctStreak = (p.correctStreak || 0) + 1;
+    p.mastery = Math.min(3, p.mastery + 1);
+  } else if (result === "almost") {
+    p.correctStreak = 0;
+    // stay
+  } else {
+    p.correctStreak = 0;
+    p.mastery = Math.max(0, p.mastery - 1);
+  }
+
+  state.currentSession.results[verseId] = result;
+  saveState();
+}
+
+/* ============================================================
+   ROUTING / TABS
+============================================================ */
+let currentTab = "today";
+
+function setTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+  document.getElementById("tab-" + tab).classList.remove("hidden");
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    b.classList.toggle("tab-active", b.dataset.tab === tab);
+  });
+
+  const titles = {
+    today:   { t: "Aujourd'hui", s: "Session quotidienne" },
+    library: { t: "Versets",      s: VERSES.length + " versets · 5 étapes" },
+    stats:   { t: "Statistiques", s: "Ta progression" },
+  };
+  document.getElementById("pageTitle").textContent = titles[tab].t;
+  document.getElementById("pageSubtitle").textContent = titles[tab].s;
+
+  // Progress bar visible only on today
+  document.getElementById("progressWrap").style.display = (tab === "today") ? "" : "none";
+
+  if (tab === "today")   renderToday();
+  if (tab === "library") renderLibrary();
+  if (tab === "stats")   renderStats();
+
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+document.querySelectorAll(".tab-btn").forEach(b => {
+  b.addEventListener("click", () => setTab(b.dataset.tab));
+});
+
+/* ============================================================
+   RENDER — TODAY
+============================================================ */
+let currentMode = "read";
+let quizAnswered = false;
+
+function renderToday() {
+  updateStreakOnSessionStart();
+  const session = buildSession();
+
+  const done = Object.keys(session.results).length;
+  const total = session.verseIds.length;
+  document.getElementById("progressText").textContent = done + "/" + total;
+  document.getElementById("progressBar").style.width = ((done / total) * 100) + "%";
+  document.getElementById("streakCount").textContent = state.streak;
+
+  const container = document.getElementById("tab-today");
+
+  // All done screen
+  if (session.index >= session.verseIds.length) {
+    container.innerHTML = renderSessionComplete(session);
+    return;
+  }
+
+  const verseId = session.verseIds[session.index];
+  const verse = VERSES.find(v => v.id === verseId);
+  const stage = STAGES[verse.etape];
+  const mastery = state.progress[verseId].mastery;
+
+  container.innerHTML = `
+    <div class="flip-enter ${stageClass(verse.etape)}">
+      <!-- Stage tag -->
+      <div class="flex items-center gap-2 mb-3 px-1">
+        <span class="w-2 h-2 rounded-full stage-dot"></span>
+        <span class="text-[11px] uppercase tracking-wider font-semibold stage-text">Étape ${verse.etape} — ${stage.name}</span>
+        <span class="ml-auto text-[11px] text-muted">${session.index + 1} / ${total}</span>
+      </div>
+
+      <!-- Verse card -->
+      <div class="bg-card stage-border rounded-2xl p-5 shadow-card">
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <div class="text-[11px] text-muted uppercase tracking-wider mb-0.5">Référence</div>
+            <div class="text-xl font-bold text-gold">${verse.reference}</div>
+          </div>
+          <div class="text-2xl" title="${masteryLabel(mastery)}">${masteryEmoji(mastery)}</div>
+        </div>
+
+        <div id="verseBody" class="mt-2 min-h-[120px]"></div>
+      </div>
+
+      <!-- Mode switcher -->
+      <div class="grid grid-cols-4 gap-2 mt-4">
+        ${renderModeButton("read",   "👁️", "Lecture")}
+        ${renderModeButton("blur",   "🫥", "Flou")}
+        ${renderModeButton("recall", "✍️", "Rappel")}
+        ${renderModeButton("quiz",   "🎯", "Quiz")}
+      </div>
+
+      <!-- Hagin hint -->
+      <div id="haginBox" class="mt-4 p-4 bg-card2 rounded-2xl border border-white/5 text-sm text-muted">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xs uppercase tracking-wider font-semibold stage-text">Note Hagin</span>
+        </div>
+        <p class="text-ink/80 leading-relaxed">${verse.hagin}</p>
+      </div>
+
+      <!-- Result buttons -->
+      <div class="mt-5 space-y-2">
+        <div class="text-[11px] text-muted text-center uppercase tracking-wider">Évalue ton rappel</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="handleResult('unknown')" class="btn-ghost rounded-xl py-3 text-sm font-medium t">😅<br/><span class="text-[11px] text-muted">Pas su</span></button>
+          <button onclick="handleResult('almost')" class="btn-ghost rounded-xl py-3 text-sm font-medium t">🤔<br/><span class="text-[11px] text-muted">Presque</span></button>
+          <button onclick="handleResult('known')" class="btn-primary rounded-xl py-3 text-sm font-semibold text-white t">💪<br/><span class="text-[11px] opacity-90">Je savais</span></button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  setMode(currentMode || "read");
+}
+
+function renderModeButton(mode, icon, label) {
+  return `
+    <button onclick="setMode('${mode}')" data-mode="${mode}" class="mode-btn rounded-xl py-2.5 text-center t">
+      <div class="text-lg">${icon}</div>
+      <div class="text-[10px] font-medium mt-0.5">${label}</div>
+    </button>
+  `;
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  quizAnswered = false;
+  document.querySelectorAll("[data-mode]").forEach(b => {
+    b.classList.toggle("active", b.dataset.mode === mode);
+  });
+  const session = state.currentSession;
+  if (!session || session.index >= session.verseIds.length) return;
+  const verse = VERSES.find(v => v.id === session.verseIds[session.index]);
+  const body = document.getElementById("verseBody");
+
+  if (mode === "read")   body.innerHTML = renderModeRead(verse);
+  if (mode === "blur")   body.innerHTML = renderModeBlur(verse);
+  if (mode === "recall") body.innerHTML = renderModeRecall(verse);
+  if (mode === "quiz")   body.innerHTML = renderModeQuiz(verse);
+}
+
+function renderModeRead(v) {
+  return `
+    <p class="text-[17px] leading-relaxed text-ink">"${v.texte}"</p>
+  `;
+}
+
+function renderModeBlur(v) {
+  const words = v.texte.split(" ").map((w, i) =>
+    `<span class="blur-word" onclick="this.classList.toggle('reveal')">${w}</span>`
+  ).join(" ");
+  return `
+    <p class="text-[17px] leading-relaxed">${words}</p>
+    <div class="mt-3 flex gap-2">
+      <button onclick="revealAll()" class="text-[11px] text-muted underline">Tout révéler</button>
+      <button onclick="blurAll()" class="text-[11px] text-muted underline">Tout flouter</button>
+    </div>
+  `;
+}
+function revealAll() { document.querySelectorAll(".blur-word").forEach(w => w.classList.add("reveal")); }
+function blurAll()   { document.querySelectorAll(".blur-word").forEach(w => w.classList.remove("reveal")); }
+
+function renderModeRecall(v) {
+  return `
+    <div>
+      <p class="text-[13px] text-muted mb-2">Écris le verset de mémoire, puis compare :</p>
+      <textarea id="recallInput" rows="4" placeholder="Commence à écrire..." class="w-full bg-card2 rounded-xl p-3 text-[15px] text-ink resize-none border border-white/5"></textarea>
+      <div class="flex gap-2 mt-2">
+        <button onclick="checkRecall()" class="btn-primary rounded-lg px-4 py-2 text-sm font-semibold flex-1">Comparer</button>
+        <button onclick="document.getElementById('recallInput').value=''" class="btn-ghost rounded-lg px-3 py-2 text-sm">Effacer</button>
+      </div>
+      <div id="recallResult" class="mt-3"></div>
+    </div>
+  `;
+}
+
+function checkRecall() {
+  const session = state.currentSession;
+  const v = VERSES.find(x => x.id === session.verseIds[session.index]);
+  const input = document.getElementById("recallInput").value;
+  const score = similarity(input, v.texte);
+  const pct = Math.round(score * 100);
+  let color = "red", msg = "À retravailler", emoji = "😅";
+  if (pct >= 70) { color = "green"; msg = "Excellent !"; emoji = "💪"; }
+  else if (pct >= 40) { color = "amber"; msg = "Bien essayé"; emoji = "🤔"; }
+
+  document.getElementById("recallResult").innerHTML = `
+    <div class="bg-card2 rounded-xl p-3 border border-white/5">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm font-semibold">${emoji} ${msg}</span>
+        <span class="text-xs px-2 py-0.5 rounded-full stage-${color} stage-bg stage-text font-semibold">${pct}%</span>
+      </div>
+      <p class="text-[13px] text-muted mb-1">Verset original :</p>
+      <p class="text-[14px] leading-relaxed text-ink/90">"${v.texte}"</p>
+    </div>
+  `;
+}
+
+function renderModeQuiz(v) {
+  const others = shuffle(VERSES.filter(x => x.id !== v.id)).slice(0, 3);
+  const options = shuffle([v, ...others]);
+  const optsHtml = options.map(opt => `
+    <button onclick="quizAnswer(this, ${opt.id}, ${v.id})" class="quiz-opt t rounded-xl p-3 text-left text-[14px] font-medium">
+      ${opt.reference}
+    </button>
+  `).join("");
+
+  return `
+    <div>
+      <p class="text-[15px] leading-relaxed text-ink mb-4">"${v.texte}"</p>
+      <p class="text-[12px] text-muted uppercase tracking-wider mb-2">Quelle est la référence ?</p>
+      <div class="grid grid-cols-1 gap-2">${optsHtml}</div>
+    </div>
+  `;
+}
+
+function quizAnswer(btn, chosenId, correctId) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const allBtns = btn.parentElement.querySelectorAll(".quiz-opt");
+  allBtns.forEach(b => b.classList.add("pointer-events-none", "opacity-80"));
+
+  if (chosenId === correctId) {
+    btn.classList.add("correct");
+    toast("✨ Correct !");
+  } else {
+    btn.classList.add("wrong");
+    allBtns.forEach(b => {
+      if (b.textContent.trim() === VERSES.find(x => x.id === correctId).reference) {
+        b.classList.add("correct");
+      }
+    });
+    toast("❌ Pas tout à fait");
+  }
+}
+
+function handleResult(result) {
+  const session = state.currentSession;
+  const vid = session.verseIds[session.index];
+  recordResult(vid, result);
+  session.index += 1;
+  saveState();
+  currentMode = "read";
+  renderToday();
+}
+
+function renderSessionComplete(session) {
+  const counts = { known: 0, almost: 0, unknown: 0 };
+  Object.values(session.results).forEach(r => counts[r] = (counts[r] || 0) + 1);
+  return `
+    <div class="flip-enter text-center py-8">
+      <div class="text-6xl mb-3">🎉</div>
+      <h2 class="text-2xl font-bold mb-1">Session terminée</h2>
+      <p class="text-muted text-sm mb-6">Tu as parcouru ${session.verseIds.length} versets aujourd'hui.</p>
+
+      <div class="bg-card rounded-2xl p-5 border border-white/5 shadow-card mb-6">
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div>
+            <div class="text-3xl font-bold text-green-400">${counts.known || 0}</div>
+            <div class="text-[11px] text-muted uppercase tracking-wider mt-1">Maîtrisés</div>
+          </div>
+          <div>
+            <div class="text-3xl font-bold text-gold">${counts.almost || 0}</div>
+            <div class="text-[11px] text-muted uppercase tracking-wider mt-1">Presque</div>
+          </div>
+          <div>
+            <div class="text-3xl font-bold text-red-400">${counts.unknown || 0}</div>
+            <div class="text-[11px] text-muted uppercase tracking-wider mt-1">À revoir</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-2 text-gold mb-6">
+        <span class="text-xl flame">🔥</span>
+        <span class="font-semibold">${state.streak} jour${state.streak > 1 ? "s" : ""} d'affilée</span>
+      </div>
+
+      <button onclick="restartSession()" class="btn-ghost rounded-xl px-5 py-3 text-sm font-medium">Refaire une session</button>
+    </div>
+  `;
+}
+
+function restartSession() {
+  state.currentSession = null;
+  saveState();
+  renderToday();
+}
+
+/* ============================================================
+   RENDER — LIBRARY
+============================================================ */
+let libraryFilter = 0; // 0 = all, 1..5 stages
+
+function renderLibrary() {
+  const container = document.getElementById("tab-library");
+
+  const chips = [0, 1, 2, 3, 4, 5].map(s => {
+    const active = libraryFilter === s;
+    const label = s === 0 ? "Tous" : `Étape ${s}`;
+    const stageCls = s === 0 ? "" : stageClass(s);
+    return `
+      <button onclick="setLibraryFilter(${s})" class="${stageCls} whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold t ${active ? 'btn-primary text-white' : 'btn-ghost text-muted'}">
+        ${label}
+      </button>
+    `;
+  }).join("");
+
+  const grouped = {};
+  VERSES.forEach(v => {
+    if (libraryFilter !== 0 && v.etape !== libraryFilter) return;
+    if (!grouped[v.etape]) grouped[v.etape] = [];
+    grouped[v.etape].push(v);
+  });
+
+  const sections = Object.keys(grouped).map(stage => {
+    const s = STAGES[stage];
+    const items = grouped[stage].map(v => {
+      const p = state.progress[v.id];
+      return `
+        <button onclick="openVerseDetail(${v.id})" class="w-full text-left bg-card stage-border rounded-2xl p-4 shadow-card t hover:bg-card2 ${stageClass(v.etape)}">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-[15px] truncate">${v.reference}</div>
+              <div class="text-[12px] text-muted mt-0.5 line-clamp-1">${v.texte}</div>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span class="text-lg">${masteryEmoji(p.mastery)}</span>
+              ${p.reviews > 0 ? `<span class="text-[10px] text-muted">${p.reviews} rév.</span>` : ''}
+            </div>
+          </div>
+        </button>
+      `;
+    }).join("");
+    return `
+      <div class="${stageClass(stage)} mb-6">
+        <div class="flex items-center gap-2 mb-3 px-1">
+          <span class="w-2 h-2 rounded-full stage-dot"></span>
+          <h3 class="text-sm font-bold uppercase tracking-wider stage-text">Étape ${stage} — ${s.name}</h3>
+          <span class="ml-auto text-[11px] text-muted">${grouped[stage].length} versets</span>
+        </div>
+        <div class="space-y-2">${items}</div>
+      </div>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="mb-4 -mx-4 px-4 overflow-x-auto no-scrollbar">
+      <div class="flex gap-2 w-max">${chips}</div>
+    </div>
+    ${sections || '<p class="text-center text-muted py-10">Aucun verset</p>'}
+  `;
+}
+
+function setLibraryFilter(s) {
+  libraryFilter = s;
+  renderLibrary();
+}
+
+function openVerseDetail(id) {
+  const v = VERSES.find(x => x.id === id);
+  const s = STAGES[v.etape];
+  const p = state.progress[id];
+  openModal(`
+    <div class="${stageClass(v.etape)}">
+      <div class="px-5 pt-5 pb-3 border-b border-white/5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full stage-dot"></span>
+          <span class="text-[11px] uppercase tracking-wider font-semibold stage-text">Étape ${v.etape} — ${s.name}</span>
+        </div>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-card2 flex items-center justify-center text-muted">✕</button>
+      </div>
+      <div class="px-5 py-5">
+        <div class="text-[11px] text-muted uppercase tracking-wider mb-1">Référence</div>
+        <div class="text-2xl font-bold text-gold mb-4">${v.reference}</div>
+
+        <div class="bg-card2 rounded-2xl p-4 border border-white/5 mb-4">
+          <p class="text-[16px] leading-relaxed">"${v.texte}"</p>
+        </div>
+
+        <div class="bg-card2 rounded-2xl p-4 border border-white/5 mb-4">
+          <div class="text-[11px] uppercase tracking-wider font-semibold stage-text mb-1.5">Note Hagin</div>
+          <p class="text-[14px] text-ink/85 leading-relaxed">${v.hagin}</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mt-5">
+          <div class="bg-card2 rounded-xl p-3 text-center border border-white/5">
+            <div class="text-lg">${masteryEmoji(p.mastery)}</div>
+            <div class="text-[10px] text-muted uppercase tracking-wider mt-1">${masteryLabel(p.mastery)}</div>
+          </div>
+          <div class="bg-card2 rounded-xl p-3 text-center border border-white/5">
+            <div class="text-lg font-bold">${p.reviews}</div>
+            <div class="text-[10px] text-muted uppercase tracking-wider mt-1">Révisions</div>
+          </div>
+          <div class="bg-card2 rounded-xl p-3 text-center border border-white/5">
+            <div class="text-lg font-bold">${p.lastReview ? "✓" : "—"}</div>
+            <div class="text-[10px] text-muted uppercase tracking-wider mt-1">${p.lastReview || "Jamais"}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+/* ============================================================
+   RENDER — STATS
+============================================================ */
+function renderStats() {
+  const container = document.getElementById("tab-stats");
+
+  // Per-stage mastered counts
+  const stageCounts = {1:0, 2:0, 3:0, 4:0, 5:0};
+  const stageTotals = {1:0, 2:0, 3:0, 4:0, 5:0};
+  VERSES.forEach(v => {
+    stageTotals[v.etape] += 1;
+    if (state.progress[v.id].mastery >= 3) stageCounts[v.etape] += 1;
+  });
+
+  const maxBar = Math.max(...Object.values(stageTotals));
+  const bars = [1,2,3,4,5].map(s => {
+    const c = stageCounts[s], tot = stageTotals[s];
+    const heightPct = (c / maxBar) * 100;
+    const totalHeightPct = (tot / maxBar) * 100;
+    const stage = STAGES[s];
+    return `
+      <div class="flex flex-col items-center gap-1.5 flex-1">
+        <div class="relative w-full h-[120px] flex items-end justify-center">
+          <div class="absolute bottom-0 w-7 rounded-lg ${stageClass(s)} stage-bg border border-white/5" style="height: ${totalHeightPct}%"></div>
+          <div class="relative w-7 bar ${stageClass(s)}" style="height: ${heightPct}%"></div>
+        </div>
+        <div class="text-[11px] font-bold">${c}/${tot}</div>
+        <div class="text-[9px] text-muted uppercase tracking-wider text-center leading-tight">${stage.name}</div>
+      </div>
+    `;
+  }).join("");
+
+  // Featured verse of the day (first in today session)
+  const session = state.currentSession;
+  let featuredId = session ? session.verseIds[0] : VERSES[0].id;
+  const featured = VERSES.find(v => v.id === featuredId);
+  const fStage = STAGES[featured.etape];
+
+  const masteredTotal = Object.values(stageCounts).reduce((a,b) => a+b, 0);
+
+  container.innerHTML = `
+    <!-- Hero stats -->
+    <div class="grid grid-cols-2 gap-3 mb-4">
+      <div class="bg-card rounded-2xl p-4 border border-white/5 shadow-card">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="flame text-xl">🔥</span>
+          <span class="text-[11px] text-muted uppercase tracking-wider">Streak</span>
+        </div>
+        <div class="text-3xl font-bold text-gold">${state.streak}</div>
+        <div class="text-[11px] text-muted mt-0.5">jour${state.streak > 1 ? "s" : ""} d'affilée</div>
+      </div>
+      <div class="bg-card rounded-2xl p-4 border border-white/5 shadow-card">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xl">📖</span>
+          <span class="text-[11px] text-muted uppercase tracking-wider">Révisions</span>
+        </div>
+        <div class="text-3xl font-bold">${state.totalReviews}</div>
+        <div class="text-[11px] text-muted mt-0.5">au total</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 mb-5">
+      <div class="bg-card rounded-2xl p-4 border border-white/5 shadow-card">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xl">🎯</span>
+          <span class="text-[11px] text-muted uppercase tracking-wider">Maîtrisés</span>
+        </div>
+        <div class="text-3xl font-bold text-green-400">${masteredTotal}<span class="text-base text-muted">/${VERSES.length}</span></div>
+        <div class="text-[11px] text-muted mt-0.5">${Math.round((masteredTotal/VERSES.length)*100)}% du parcours</div>
+      </div>
+      <div class="bg-card rounded-2xl p-4 border border-white/5 shadow-card">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xl">📅</span>
+          <span class="text-[11px] text-muted uppercase tracking-wider">Dernière</span>
+        </div>
+        <div class="text-lg font-bold">${state.lastSessionDate || "—"}</div>
+        <div class="text-[11px] text-muted mt-0.5">session</div>
+      </div>
+    </div>
+
+    <!-- Bar chart -->
+    <div class="bg-card rounded-2xl p-5 border border-white/5 shadow-card mb-5">
+      <h3 class="text-sm font-bold mb-4">Maîtrise par étape</h3>
+      <div class="flex items-end justify-between gap-2">${bars}</div>
+      <div class="flex items-center gap-3 mt-4 pt-4 border-t border-white/5 text-[10px] text-muted">
+        <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-white/20"></span>Total</div>
+        <div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gradient-to-r from-accent to-gold"></span>Maîtrisés</div>
+      </div>
+    </div>
+
+    <!-- Featured verse -->
+    <div class="${stageClass(featured.etape)}">
+      <h3 class="text-sm font-bold mb-3 px-1">Verset du jour</h3>
+      <button onclick="openVerseDetail(${featured.id})" class="w-full text-left bg-card stage-border rounded-2xl p-5 shadow-card t">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="w-2 h-2 rounded-full stage-dot"></span>
+          <span class="text-[10px] uppercase tracking-wider font-semibold stage-text">Étape ${featured.etape} — ${fStage.name}</span>
+        </div>
+        <div class="text-lg font-bold text-gold mb-2">${featured.reference}</div>
+        <p class="text-[14px] leading-relaxed text-ink/85 line-clamp-3">"${featured.texte}"</p>
+      </button>
+    </div>
+
+    <!-- Reset -->
+    <div class="mt-8 text-center">
+      <button onclick="confirmReset()" class="text-[11px] text-muted underline">Réinitialiser toute la progression</button>
+    </div>
+  `;
+}
+
+function confirmReset() {
+  if (confirm("Réinitialiser toute la progression ? Cette action est irréversible.")) {
+    localStorage.removeItem(STORAGE_KEY);
+    state = defaultState();
+    toast("Progression réinitialisée");
+    setTab("today");
+  }
+}
+
+/* ============================================================
+   MODAL
+============================================================ */
+function openModal(html) {
+  const m = document.getElementById("modal");
+  document.getElementById("modalPanel").innerHTML = html;
+  m.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+function closeModal() {
+  document.getElementById("modal").classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+/* ============================================================
+   PWA — Service Worker + Manifest
+============================================================ */
+const manifest = {
+  name: "Versets — Mémorisation",
+  short_name: "Versets",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#0f0f1a",
+  theme_color: "#0f0f1a",
+  orientation: "portrait",
+  description: "Mémorisation de versets bibliques — méthode Hagin",
+  icons: [
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%237c3aed'/%3E%3Ctext x='96' y='128' font-size='108' text-anchor='middle'%3E📖%3C/text%3E%3C/svg%3E",
+      sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%237c3aed'/%3E%3Ctext x='256' y='352' font-size='296' text-anchor='middle'%3E📖%3C/text%3E%3C/svg%3E",
+      sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" },
+  ],
+};
+const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+const manifestUrl = URL.createObjectURL(manifestBlob);
+const mLink = document.createElement("link");
+mLink.rel = "manifest";
+mLink.href = manifestUrl;
+document.head.appendChild(mLink);
+
+// Inline service worker (via Blob)
+if ("serviceWorker" in navigator) {
+  const swCode = `
+    const CACHE = "versets-v1";
+    self.addEventListener("install", e => {
+      self.skipWaiting();
+    });
+    self.addEventListener("activate", e => {
+      e.waitUntil(self.clients.claim());
+    });
+    self.addEventListener("fetch", e => {
+      const req = e.request;
+      if (req.method !== "GET") return;
+      e.respondWith(
+        caches.open(CACHE).then(cache =>
+          cache.match(req).then(cached => {
+            const fetchPromise = fetch(req).then(res => {
+              if (res && res.status === 200 && (res.type === "basic" || res.type === "cors")) {
+                cache.put(req, res.clone());
+              }
+              return res;
+            }).catch(() => cached);
+            return cached || fetchPromise;
+          })
+        )
+      );
+    });
+  `;
+  const swBlob = new Blob([swCode], { type: "application/javascript" });
+  const swUrl = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+document.addEventListener("DOMContentLoaded", () => {
+  setTab("today");
+});
+setTab("today");
+
+// Prevent pinch zoom (mobile)
+document.addEventListener("touchmove", e => {
+  if (e.scale && e.scale !== 1) e.preventDefault();
+}, { passive: false });
+</script>
+
+</body>
+</html>
